@@ -1,0 +1,40 @@
+pipeline {
+    agent any
+
+    options {
+        disableConcurrentBuilds()
+        skipDefaultCheckout(true)
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Maven Build and Test') {
+            steps {
+                dir('DevOps-Project-05/hello-world') {
+                    sh 'mvn -B clean package'
+                }
+            }
+        }
+
+        stage('Prepare WAR File') {
+            steps {
+                dir('DevOps-Project-05/hello-world') {
+                    sh 'cp webapp/target/webapp.war .'
+                }
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                dir('DevOps-Project-05/hello-world') {
+                    sh 'docker build -t devops-project-05:build-${BUILD_NUMBER} .'
+                }
+            }
+        }
+    }
+}
