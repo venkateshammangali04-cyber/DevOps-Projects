@@ -36,5 +36,29 @@ pipeline {
                 }
             }
         }
+
+        stage('Docker Deployment') {
+            steps {
+                sh '''
+                    if docker container inspect jenkins-app >/dev/null 2>&1; then
+                        docker rm -f jenkins-app
+                    fi
+
+                    docker run -d --name jenkins-app \
+                    -p 127.0.0.1:8082:8080 \
+                    devops-project-05:build-${BUILD_NUMBER}
+                '''
+            }
+        }
+
+        stage('Health Check') {
+            steps {
+                sh '''
+                    curl -f --retry 12 --retry-delay 5 \
+                    --retry-connrefused --max-time 10 \
+                    http://localhost:8082/webapp/
+                '''
+            }
+        }
     }
 }
